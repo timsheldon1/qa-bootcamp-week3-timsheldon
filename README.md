@@ -50,7 +50,7 @@ pip install -r requirements.txt
 pytest
 ```
 
-You should see `1 passed`. Because `pytest.ini` puts `src` on the path, your tests can import the code directly:
+The starter environment check should pass. The full test suite includes additional tests, and the two data-quality tests are expected to fail while the database contains the known violations. Because `pytest.ini` puts `src` on the path, your tests can import the code directly:
 
 ```python
 from chatbot import ask, all_answers
@@ -77,3 +77,48 @@ python python_basics/functions.py
 python python_basics/conditionals.py
 python src/profile_validator.py
 ```
+
+
+## Automated Tests
+
+Run all tests from the project root with:
+
+```bash
+pytest -v
+```
+
+Run a specific test file with:
+
+```bash
+pytest tests/test_pytest_basics.py -v
+pytest tests/test_profile_validator.py -v
+pytest tests/test_api.py -v
+pytest tests/test_cart.py -v
+pytest tests/test_shop_data.py -v
+```
+
+### Test File Coverage
+
+| Test file | What it checks |
+|---|---|
+| `test_pytest_basics.py` | Basic assertions and parameterized testing. |
+| `test_profile_validator.py` | Notification settings, including missing settings and missing notification values. |
+| `test_api.py` | Products API response status, product count, and product data. |
+| `test_cart.py` | Adding products to a cart, retrieving cart contents, and rejecting requests with missing quantity. |
+| `test_shop_data.py` | Orders linked to existing customers and duplicate customer email addresses. |
+
+### Fixtures
+
+`tests/conftest.py` contains two pytest fixtures:
+
+- `cart`: Creates a cart before a test and deletes it afterwards.
+- `db`: Opens `data/shop.db` in read-only mode and closes the connection after a test.
+
+### Expected Data Quality Failures
+
+The two tests in `test_shop_data.py` are expected to fail with the current database because existing records violate the data rules:
+
+- Three orders reference customers that do not exist.
+- Two duplicate customer email groups exist.
+
+These failures identify existing data-quality problems rather than errors in the test logic.
