@@ -56,3 +56,24 @@ You should see `1 passed`. Because `pytest.ini` puts `src` on the path, your tes
 from chatbot import ask, all_answers
 from agent import run_agent
 ```
+
+
+## Week 3 Work
+
+### SQL Data Quality
+`sql/data-quality.sql` contains queries that check for invalid customer references, duplicate customer emails, invalid order quantities, negative product stock, and orders without items. It also includes a stretch query for comparing recorded order totals with calculated totals.
+
+### Python Basics
+The `python_basics/` folder contains practice scripts covering dictionaries, functions, and conditionals. It also includes a TypeScript-to-Python comparison note for the profile validator task.
+
+### Python Profile Validator
+`src/profile_validator.py` checks whether user notifications are enabled. It safely handles missing settings and missing notification values.
+
+To run the Python scripts:
+
+```bash
+python python_basics/dictionaries.py
+python python_basics/functions.py
+python python_basics/conditionals.py
+python src/profile_validator.py
+```
