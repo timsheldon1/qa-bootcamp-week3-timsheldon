@@ -122,3 +122,7 @@ The two tests in `test_shop_data.py` are expected to fail with the current datab
 - Two duplicate customer email groups exist.
 
 These failures identify existing data-quality problems rather than errors in the test logic.
+
+### Regression Tests and Experiments
+
+Run the regression tests in `tests/` with `pytest`. Run today's experiments with `pytest experiments/`.
