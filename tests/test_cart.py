@@ -3,7 +3,7 @@ import requests
 
 BASE_URL = "https://api.practicesoftwaretesting.com"
 
-PRODUCT_ID = "01M90S431PNXJK5D2ZHTP7REP1"
+PRODUCT_ID = "01M90WHYQFY2D7Y586QYQTZN52"
 
 def test_adding_product_to_cart(cart):
     print(f"Cart ID: {cart}")
