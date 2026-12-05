@@ -1,44 +1,52 @@
-# QA Bootcamp: Week 3 starter
+# QA Bootcamp: Week 3
 
-This is your starting point for Week 3. Create your own copy with **Use this template**, then clone your copy.
+This project contains Python practice exercises, SQL data-quality checks and automated tests for an online hardware shop. The tests cover the shop API, database, returns-policy chatbot and customer-support agent.
 
 ## What's in here
 
 | Folder | What it's for |
 |---|---|
-| `data/` | `shop.db`, a SQLite database for an online hardware shop (customers, products, orders, order_items). |
-| `sql/` | Your SQL queries go here. |
-| `python_basics/` | Your Python practice scripts go here. |
-| `src/` | Code you will test: `chatbot/` (a returns-policy chatbot) and `agent/` (a customer-support agent). Treat both as black boxes: test them through their functions and don't read their code. |
-| `tests/` | Your pytest tests. `test_setup.py` checks your environment is ready. |
+| `data/` | `shop.db`, a SQLite database for an online hardware shop containing customers, products, orders and order items. |
+| `sql/` | SQL queries for checking database quality. |
+| `python_basics/` | Python practice scripts covering dictionaries, functions and conditionals. |
+| `src/` | Code under test: `chatbot/` (a returns-policy chatbot) and `agent/` (a customer-support agent). Both are treated as black boxes and tested through their functions. |
+| `tests/` | Automated pytest tests. |
+| `experiments/` | Exploratory chatbot checks kept separate from the main test suite. |
 
-## You need
+## Requirements
 
-Python 3.9 or newer. Check with `python3 --version` (on Windows: `python --version`).
+- Python 3.9 or newer.
+- Packages listed in `requirements.txt`.
 
-## Set up
+Check your Python version:
+
+```bash
+python --version
+```
+
+## Setup
 
 Create a virtual environment in the project folder:
 
 ```bash
-python3 -m venv venv
+python -m venv venv
 ```
 
 Activate it.
 
-Mac or Linux:
+**Windows:**
+
+```powershell
+venv\Scripts\activate
+```
+
+**Mac or Linux:**
 
 ```bash
 source venv/bin/activate
 ```
 
-Windows:
-
-```
-venv\Scripts\activate
-```
-
-Install the packages:
+Install the required packages:
 
 ```bash
 pip install -r requirements.txt
@@ -46,30 +54,66 @@ pip install -r requirements.txt
 
 ## Run the tests
 
+Run the complete test suite from the project root:
+
 ```bash
 pytest
 ```
 
-The starter environment check should pass. The full test suite includes additional tests, and the two data-quality tests are expected to fail while the database contains the known violations. Because `pytest.ini` puts `src` on the path, your tests can import the code directly:
+Show individual test results:
+
+```bash
+pytest -v
+```
+
+Show the reasons for expected failures:
+
+```bash
+pytest -rx
+```
+
+Run an individual test file:
+
+```bash
+pytest tests/test_setup.py -v
+pytest tests/test_pytest_basics.py -v
+pytest tests/test_profile_validator.py -v
+pytest tests/test_api.py -v
+pytest tests/test_cart.py -v
+pytest tests/test_capstone_api.py -v
+pytest tests/test_shop_data.py -v
+pytest tests/test_agent.py -v
+pytest tests/test_capstone_ai.py -v
+```
+
+Run the chatbot experiments separately:
+
+```bash
+pytest experiments/ -v
+```
+
+Because `pytest.ini` puts `src` on the Python path, tests can import the application functions directly:
 
 ```python
 from chatbot import ask, all_answers
 from agent import run_agent
 ```
 
-
 ## Week 3 Work
 
 ### SQL Data Quality
-`sql/data-quality.sql` contains queries that check for invalid customer references, duplicate customer emails, invalid order quantities, negative product stock, and orders without items. It also includes a stretch query for comparing recorded order totals with calculated totals.
+
+`sql/data-quality.sql` contains queries that check for invalid customer references, duplicate customer emails, invalid order quantities, negative product stock and orders without items. It also includes a stretch query for comparing recorded order totals with calculated totals.
 
 ### Python Basics
-The `python_basics/` folder contains practice scripts covering dictionaries, functions, and conditionals. It also includes a TypeScript-to-Python comparison note for the profile validator task.
+
+The `python_basics/` folder contains practice scripts covering dictionaries, functions and conditionals. It also includes a TypeScript-to-Python comparison note for the profile validator task.
 
 ### Python Profile Validator
+
 `src/profile_validator.py` checks whether user notifications are enabled. It safely handles missing settings and missing notification values.
 
-To run the Python scripts:
+Run the Python scripts:
 
 ```bash
 python python_basics/dictionaries.py
@@ -78,51 +122,77 @@ python python_basics/conditionals.py
 python src/profile_validator.py
 ```
 
-
 ## Automated Tests
 
-Run all tests from the project root with:
-
-```bash
-pytest -v
-```
-
-Run a specific test file with:
-
-```bash
-pytest tests/test_pytest_basics.py -v
-pytest tests/test_profile_validator.py -v
-pytest tests/test_api.py -v
-pytest tests/test_cart.py -v
-pytest tests/test_shop_data.py -v
-```
+The project uses `pytest` to test the API, database, chatbot and customer-support agent. The tests check expected behaviour, validate data and identify known defects without changing the application code.
 
 ### Test File Coverage
 
 | Test file | What it checks |
 |---|---|
-| `test_pytest_basics.py` | Basic assertions and parameterized testing. |
+| `test_setup.py` | Checks the Python environment, database file and required database tables. |
+| `test_pytest_basics.py` | Basic assertions, membership, length and parameterized tests. |
 | `test_profile_validator.py` | Notification settings, including missing settings and missing notification values. |
-| `test_api.py` | Products API response status, product count, and product data. |
-| `test_cart.py` | Adding products to a cart, retrieving cart contents, and rejecting requests with missing quantity. |
-| `test_shop_data.py` | Orders linked to existing customers and duplicate customer email addresses. |
+| `test_api.py` | Products API response status, product count and product data. |
+| `test_cart.py` | Adding products to a cart, retrieving cart contents and rejecting requests with missing quantity. |
+| `test_capstone_api.py` | Cart API behaviour, including retrieving carts and validating invalid add-item requests. |
+| `test_shop_data.py` | Database relationships and duplicate customer email addresses. |
+| `test_agent.py` | Agent tool selection, tool arguments, order statuses and the number of tool calls. |
+| `test_capstone_ai.py` | Chatbot policy answers and agent behaviour when handling order cancellation. |
 
-### Fixtures
+### Shared Fixtures
 
-`tests/conftest.py` contains two pytest fixtures:
+`tests/conftest.py` contains two shared pytest fixtures:
 
 - `cart`: Creates a cart before a test and deletes it afterwards.
 - `db`: Opens `data/shop.db` in read-only mode and closes the connection after a test.
 
-### Expected Data Quality Failures
+### Expected Failures
 
-The two tests in `test_shop_data.py` are expected to fail with the current database because existing records violate the data rules:
+Some tests are marked as expected failures because they identify known defects in the current system.
 
-- Three orders reference customers that do not exist.
-- Two duplicate customer email groups exist.
+**Agent behaviour**
 
-These failures identify existing data-quality problems rather than errors in the test logic.
+- When asked to cancel delivered order `2002`, the agent makes an unexpected refund call instead of leaving the order unchanged.
+- When asked for the status of pending order `1003`, the agent attempts to cancel the order instead of only checking its status.
+- The refund argument test expects a numeric amount of `80.0`, but the observed tool call supplies the string `"80"`.
+
+**Database data quality**
+
+- Three orders reference customer IDs that do not exist: `1`, `24` and `48`.
+- Two duplicate customer email groups exist: `faraji.bello@example.com` and `neema.achola@example.com`.
+
+These tests remain in the suite and use `pytest.mark.xfail(strict=True)` with reasons explaining the observed behaviour or data-quality problem.
+
+Using `strict=True` means pytest reports an unexpected pass as a failure if a test marked as an expected failure starts passing. This is useful because it alerts us that a known defect may have been fixed and that the test's expected-failure marker should be reviewed.
+
+### Final Suite Verification
+
+The final full-suite run was completed using:
+
+```bash
+pytest -rx
+```
+
+Results:
+
+- 41 tests collected
+- 29 passed
+- 12 expected failures
+- 0 unexpected failures
+
+All known defects remain documented as expected failures. The test suite completed without unexpected failures.
 
 ### Regression Tests and Experiments
 
-Run the regression tests in `tests/` with `pytest`. Run today's experiments with `pytest experiments/`.
+The main regression tests are kept in `tests/` and can be run from the project root with:
+
+```bash
+pytest
+```
+
+Exploratory chatbot checks are kept separately in `experiments/test_chatbot_rules.py`. Run them independently with:
+
+```bash
+pytest experiments/ -v
+```

@@ -3,8 +3,7 @@ import requests
 
 BASE_URL = "https://api.practicesoftwaretesting.com"
 
-PRODUCT_ID = "01M8VDEY8ZHCZX99GZ97RA9Q5T"
-
+PRODUCT_ID = "01M92G1V62X40Z3P20Y50J75QB"
 
 def test_adding_product_to_cart(cart):
     print(f"Cart ID: {cart}")
@@ -16,8 +15,14 @@ def test_adding_product_to_cart(cart):
             "product_id": PRODUCT_ID,
             "quantity": 2,
         },
+        headers={
+            "Accept": "application/json",
+        },
         timeout=10,
     )
+
+    print("Add response status:", add_response.status_code)
+    print("Add response body:", add_response.text)
 
     assert add_response.status_code == 200
 
@@ -72,5 +77,6 @@ def test_missing_quantity_is_rejected(cart):
 
     assert response.status_code == 422
 
-    message = response.json().get("message", "")
-    assert "quantity" in message.lower()
+    errors = response.json().get("errors", {})
+    assert "quantity" in errors
+    assert "The quantity field is required." in errors["quantity"]
